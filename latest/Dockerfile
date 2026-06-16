@@ -73,7 +73,7 @@ RUN wget -q https://download2.rstudio.org/server/jammy/amd64/rstudio-server-2024
     dpkg -i /tmp/gcm.deb && \
     rm -f /tmp/*.deb
 
-# Dependencies: NodeJS for Claude Code, OpenAI Codex, Gemini CLI
+# Dependencies: NodeJS for Claude Code and OpenAI Codex
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     apt-get update && \
     apt-get install -y locales neofetch figlet w3m-img imagemagick s3fs fuse nodejs socat bubblewrap && \
@@ -83,15 +83,20 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
 USER jovyan
 WORKDIR /home/jovyan
 
-# Install Claude Code, OpenAI Codex, and Google Gemini CLI via npm
+# Install Claude Code and OpenAI Codex via npm
 RUN npm config set prefix /home/jovyan/.npm-global && \
-    npm install -g @anthropic-ai/claude-code @google/gemini-cli @openai/codex && \
+    npm install -g @anthropic-ai/claude-code @openai/codex && \
     npm cache clean --force
+
+# Install Antigravity CLI (replaces deprecated Google Gemini CLI — deadline June 18 2026)
+# https://antigravity.google/blog/introducing-google-antigravity-cli
+# Binary: agy, installed to ~/.local/bin
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash
 
 # Install OpenCode (https://opencode.ai/)
 RUN curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path
 
-ENV PATH="/home/jovyan/.npm-global/bin:/home/jovyan/.opencode/bin:${PATH}"
+ENV PATH="/home/jovyan/.local/bin:/home/jovyan/.npm-global/bin:/home/jovyan/.opencode/bin:${PATH}"
 
 # Install VS Code Server and Jupyter extensions
 RUN curl -fsSL https://code-server.dev/install.sh | sh && \
